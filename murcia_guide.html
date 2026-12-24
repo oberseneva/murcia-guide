@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Путеводитель по региону Мурсия</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Единые размеры блокнота на всех экранах */
+    :root {
+      --book-w: min(92vw, 430px);
+      --book-h: min(76svh, 630px);
+      --tab-strip-h: 40px;
+      --footer-bar-h: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      background-color: #241C16;
+      background-image:
+        radial-gradient(ellipse at center, rgba(64, 48, 36, 0.45) 0%, rgba(18, 14, 10, 0.96) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 2px,
+          transparent 2px,
+          transparent 9px
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bad Script', cursive;
+      color: #261D17;
+      user-select: none;
+    }
+
+    /* Единый контейнер фиксированного размера для всех состояний */
+    .stage {
+      width: var(--book-w);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-slot {
+      width: 100%;
+      height: var(--tab-strip-h);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .notebook-body {
+      width: var(--book-w);
+      height: var(--book-h);
+      position: relative;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .bottom-slot {
+      width: 100%;
+      height: var(--footer-bar-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 8px;
+      z-index: 25;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Кожаные обложки и переплёт */
+    .leather-cover {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px 16px 16px 6px;
+      background-color: #463224;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(168, 128, 88, 0.24) 0%, transparent 32%),
+        radial-gradient(circle at 88% 85%, rgba(154, 114, 74, 0.28) 0%, transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(24, 16, 10, 0.45) 0%, transparent 28%),
+        radial-gradient(circle at 15% 88%, rgba(24, 16, 10, 0.5) 0%, transparent 30%),
+        radial-gradient(rgba(255, 232, 200, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(15, 10, 6, 0.14) 1px, transparent 0),
+        linear-gradient(145deg, #543D2D 0%, #3E2B1E 48%, #2E1F15 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 7px 7px, 5px 5px, 100% 100%;
+      background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 3px 2px, 0 0;
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.74),
+        0 6px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 224, 185, 0.18),
+        inset 0 -3px 10px rgba(15, 10, 6, 0.75),
+        4px 4px 0 -1px #DFD2B8,
+        5px 5px 0 -1px #B8A586,
+        8px 8px 0 -2px #D5C6A9,
+        9px 9px 0 -2px #9E8B6C;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 26px 24px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .leather-cover:hover {
+      transform: translateY(-2px);
+    }
+
+    .leather-cover.back-cover {
+      border-radius: 16px 6px 6px 16px;
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.74),
+        0 6px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 224, 185, 0.18),
+        inset 0 -3px 10px rgba(15, 10, 6, 0.75),
+        -4px 4px 0 -1px #DFD2B8,
+        -5px 5px 0 -1px #B8A586,
+        -8px 8px 0 -2px #D5C6A9,
+        -9px 9px 0 -2px #9E8B6C;
+    }
+
+    .cover-spine-left {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 34px;
+      background: linear-gradient(
+        90deg,
+        rgba(18, 12, 8, 0.48) 0%,
+        rgba(255, 220, 180, 0.08) 45%,
+        rgba(12, 8, 5, 0.55) 75%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    .cover-stitch-left {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 26px;
+      width: 1px;
+      border-left: 1px dashed rgba(142, 109, 76, 0.35);
+      pointer-events: none;
+    }
+
+    .cover-spine-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 34px;
+      background: linear-gradient(
+        270deg,
+        rgba(18, 12, 8, 0.48) 0%,
+        rgba(255, 220, 180, 0.08) 45%,
+        rgba(12, 8, 5, 0.55) 75%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    .cover-stitch-right {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      right: 26px;
+      width: 1px;
+      border-right: 1px dashed rgba(142, 109, 76, 0.35);
+      pointer-events: none;
+    }
+
+    .elastic-band-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 24px;
+      width: 16px;
+      background: linear-gradient(90deg, #1B1512 0%, #332822 30%, #261E19 70%, #15100D 100%);
+      box-shadow: -3px 0 6px rgba(0, 0, 0, 0.55), 2px 0 4px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    .elastic-band-left {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 16px;
+      background: linear-gradient(90deg, #1B1512 0%, #332822 30%, #261E19 70%, #15100D 100%);
+      box-shadow: -2px 0 4px rgba(0, 0, 0, 0.4), 3px 0 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    .shell-emboss {
+      position: relative;
+      z-index: 2;
+      padding-left: 14px;
+      padding-top: 4px;
+      opacity: 0.42;
+    }
+
+    .cover-label {
+      position: relative;
+      z-index: 2;
+      margin: auto 18px auto 12px;
+      background-color: #EFE4CC;
+      background-image:
+        radial-gradient(circle at 92% 14%, rgba(135, 96, 56, 0.18) 0%, transparent 25%),
+        radial-gradient(circle at 8% 88%, rgba(120, 84, 48, 0.15) 0%, transparent 28%),
+        linear-gradient(175deg, #F3E9D2 0%, #E5D6B7 100%);
+      box-shadow:
+        0 4px 12px rgba(15, 10, 6, 0.48),
+        inset 0 0 14px rgba(155, 118, 74, 0.24);
+      border: 1px solid rgba(164, 134, 94, 0.55);
+      border-radius: 3px;
+      padding: 22px 20px;
+      transform: rotate(-1.2deg);
+    }
+
+    .back-label {
+      position: relative;
+      z-index: 2;
+      margin: auto 12px auto 18px;
+      background-color: #EFE4CC;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(135, 96, 56, 0.18) 0%, transparent 26%),
+        radial-gradient(circle at 88% 84%, rgba(120, 84, 48, 0.16) 0%, transparent 28%),
+        linear-gradient(175deg, #F3E9D2 0%, #E5D6B7 100%);
+      box-shadow:
+        0 4px 12px rgba(15, 10, 6, 0.48),
+        inset 0 0 14px rgba(155, 118, 74, 0.24);
+      border: 1px solid rgba(164, 134, 94, 0.55);
+      border-radius: 3px;
+      padding: 22px 20px;
+      transform: rotate(1deg);
+      text-align: center;
+    }
+
+    .cover-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(32px, 8vw, 42px);
+      font-weight: 700;
+      color: #241B15;
+      line-height: 1.02;
+      margin: 0;
+    }
+
+    .cover-divider {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #B69F7D;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cover-sub {
+      font-family: 'Bad Script', cursive;
+      font-size: 17px;
+      color: #4E3E31;
+    }
+
+    .cover-action {
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      font-weight: 600;
+      color: #7A5D43;
+      white-space: nowrap;
+    }
+
+    .masking-tape {
+      background: linear-gradient(
+        135deg,
+        rgba(244, 232, 193, 0.88) 0%,
+        rgba(229, 213, 165, 0.8) 100%
+      );
+      border-left: 1px dashed rgba(155, 136, 96, 0.45);
+      border-right: 1px dashed rgba(155, 136, 96, 0.45);
+      box-shadow: 0 2px 4px rgba(42, 33, 27, 0.18);
+      pointer-events: none;
+    }
+
+    /* Вкладки разделов сверху с автопрокруткой активной вкладки */
+    .sticky-tabs-track {
+      width: 100%;
+      height: 52px;
+      margin-bottom: -12px;
+      padding: 0 14px 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      pointer-events: auto;
+    }
+
+    .sticky-tabs-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sticky-tab {
+      position: relative;
+      flex-shrink: 0;
+      border: none;
+      outline: none;
+      border-radius: 8px 10px 0 0;
+      padding: 6px 14px 7px;
+      font-family: 'Caveat', cursive;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .sticky-tab::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image: radial-gradient(rgba(90, 68, 40, 0.09) 1px, transparent 0);
+      background-size: 5px 5px;
+      pointer-events: none;
+    }
+
+    .sticky-tab.is-back {
+      z-index: 1;
+      color: #4A3B2E;
+      filter: brightness(0.76) saturate(0.75);
+      transform: translateY(6px);
+      box-shadow:
+        inset 0 -7px 9px rgba(24, 16, 10, 0.45),
+        0 -1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .sticky-tab.is-back:hover {
+      filter: brightness(0.88) saturate(0.9);
+      transform: translateY(4px);
+    }
+
+    .sticky-tab.is-front {
+      z-index: 40;
+      color: #211811;
+      filter: brightness(1.03);
+      transform: translateY(10px);
+      padding: 7px 16px 13px;
+      border-radius: 9px 11px 4px 4px;
+      box-shadow:
+        0 -3px 8px rgba(0, 0, 0, 0.28),
+        0 4px 8px rgba(42, 31, 21, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    /* Открытый переплёт и страница */
+    .open-shell {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px 16px 16px 8px;
+      background-color: #3E2B1E;
+      background-image:
+        radial-gradient(rgba(255, 232, 200, 0.04) 1px, transparent 0),
+        linear-gradient(145deg, #4B3526 0%, #342318 100%);
+      background-size: 6px 6px, 100% 100%;
+      padding: 8px 9px 10px 8px;
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.76),
+        0 6px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 224, 185, 0.16);
+      position: relative;
+      z-index: 15;
+    }
+
+    .paper-sheet {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px 12px 12px 4px;
+      background-color: #F3E9D2;
+      background-image:
+        linear-gradient(
+          90deg,
+          rgba(58, 40, 24, 0.34) 0%,
+          rgba(92, 68, 42, 0.16) 2.5%,
+          transparent 8%,
+          transparent 94%,
+          rgba(145, 115, 78, 0.15) 100%
+        ),
+        radial-gradient(circle at 94% 6%, rgba(158, 122, 78, 0.22) 0%, transparent 22%),
+        radial-gradient(circle at 92% 94%, rgba(146, 110, 68, 0.24) 0%, transparent 25%),
+        radial-gradient(circle at 8% 95%, rgba(146, 110, 68, 0.18) 0%, transparent 20%),
+        radial-gradient(rgba(110, 86, 56, 0.055) 1px, transparent 0),
+        linear-gradient(180deg, #F6EEDB 0%, #EFE2C6 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 7px 7px, 100% 100%;
+      box-shadow:
+        2px 2px 0 #DFD1B4,
+        4px 4px 0 #CEBE9D,
+        5px 6px 12px rgba(0, 0, 0, 0.35);
+      padding: 13px 17px 11px 19px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .section-header-slot {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .section-hand-title {
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      font-weight: 700;
+      color: #7A3B2E;
+      line-height: 1;
+      border-bottom: 1.5px dashed #A6785E;
+      padding-bottom: 2px;
+      transform: rotate(-0.8deg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Рамка иллюстрации / локального снимка */
+    .photo-slot-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 288px;
+      margin: 4px auto 8px;
+      flex-shrink: 0;
+    }
+
+    .photo-tape {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 14px;
+      z-index: 15;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      height: clamp(138px, 22svh, 182px);
+      border-radius: 2px;
+      background-color: rgba(231, 216, 186, 0.72);
+      box-shadow:
+        0 5px 12px -3px rgba(42, 33, 27, 0.3),
+        0 1px 3px rgba(42, 33, 27, 0.16);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .photo-img {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 1;
+    }
+
+    /* Резервная бумажная карточка показывается только при реальной ошибке загрузки снимка */
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      background: linear-gradient(165deg, #EFE3C8 0%, #DFCCA6 100%);
+      color: #4A3828;
+    }
+
+    .photo-fallback.is-visible {
+      display: flex;
+    }
+
+    .photo-fallback-corners {
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(145, 118, 84, 0.55);
+      pointer-events: none;
+    }
+
+    .photo-fallback-corners span {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(130, 102, 68, 0.7);
+      border-style: solid;
+    }
+    .photo-fallback-corners .c-tl { top: 4px; left: 4px; border-width: 1.5px 0 0 1.5px; }
+    .photo-fallback-corners .c-tr { top: 4px; right: 4px; border-width: 1.5px 1.5px 0 0; }
+    .photo-fallback-corners .c-bl { bottom: 4px; left: 4px; border-width: 0 0 1.5px 1.5px; }
+    .photo-fallback-corners .c-br { bottom: 4px; right: 4px; border-width: 0 1.5px 1.5px 0; }
+
+    .photo-fallback-num {
+      font-family: 'Caveat', cursive;
+      font-size: 17px;
+      font-weight: 700;
+      color: #7A3B2E;
+      margin-bottom: 4px;
+    }
+
+    .photo-fallback-title {
+      font-family: 'Caveat', cursive;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.12;
+      color: #2C2119;
+    }
+
+    /* Текстовая область страницы */
+    .page-text-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: 2px;
+    }
+
+    .place-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(22px, 5.4vw, 26px);
+      font-weight: 700;
+      color: #231A14;
+      line-height: 1.04;
+      margin: 0 0 6px;
+    }
+
+    .place-desc {
+      font-family: 'Bad Script', cursive;
+      font-size: clamp(14px, 3.65vw, 17px);
+      color: #2F241D;
+      line-height: 1.32;
+      margin: 0;
+    }
+
+    /* Навигация внизу страницы */
+    .page-footer-nav {
+      flex: 0 0 32px;
+      height: 32px;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(164, 136, 98, 0.32);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Caveat', cursive;
+      font-size: 19px;
+      font-weight: 600;
+      color: #634D38;
+    }
+
+    .nav-link-btn {
+      background: none;
+      border: none;
+      padding: 2px 0;
+      font-family: 'Caveat', cursive;
+      font-size: 19px;
+      font-weight: 600;
+      color: #634D38;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .nav-link-btn:hover {
+      color: #1F1711;
+    }
+
+    .nav-link-btn.prev-btn {
+      justify-self: start;
+      text-align: left;
+    }
+
+    .nav-link-btn.next-btn {
+      justify-self: end;
+      text-align: right;
+    }
+
+    .page-num-label {
+      justify-self: center;
+      font-size: 18px;
+      color: #7D644B;
+      white-space: nowrap;
+    }
+
+    /* Кнопка «Закрыть» снизу */
+    .close-book-btn {
+      background: #7A2E26;
+      color: #F3E6D0;
+      border: 1px solid rgba(255, 224, 185, 0.18);
+      border-radius: 6px;
+      padding: 4px 20px;
+      font-family: 'Caveat', cursive;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .close-book-btn:hover {
+      background: #8E372E;
+      transform: translateY(-1px);
+    }
+
+    /* Модальный просмотр иллюстрации */
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 11, 8, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      position: relative;
+      background: #F5ECD7;
+      padding: 10px;
+      border-radius: 2px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      max-width: min(92vw, 760px);
+    }
+
+    .modal-card img {
+      display: block;
+      max-height: 74vh;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .modal-illustration-box {
+      width: min(88vw, 440px);
+      height: min(56vh, 300px);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      color: #F5ECD7;
+      margin: 12px 0 0;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="stage">
+    <!-- Верхняя полоса с цветными вкладками разделов -->
+    <div class="top-slot">
+      <nav id="sticky-tabs" class="sticky-tabs-track hidden" aria-label="Разделы путеводителя"></nav>
+    </div>
+
+    <!-- Основной корпус блокнота единого размера -->
+    <div class="notebook-body">
+      <!-- Передняя кожаная обложка -->
+      <section
+        id="front-cover-view"
+        class="leather-cover"
+        role="button"
+        tabindex="0"
+        aria-label="Открыть путеводитель по региону Мурсия"
+        onclick="openNotebook()"
+        onkeydown="if(event.key==='Enter'||event.key===' ') openNotebook()"
+      >
+        <div class="cover-spine-left"></div>
+        <div class="cover-stitch-left"></div>
+        <div class="elastic-band-right"></div>
+
+        <!-- Слепое тиснение: маяк и средиземноморская волна (Кабо-де-Палос / Картахена) -->
+        <div class="shell-emboss">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" stroke="#C8A47E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M25 50 L28 24 L36 24 L39 50 Z" />
+            <path d="M26 24 H38" />
+            <path d="M28 24 V17 H36 V24" />
+            <path d="M26 17 L32 11 L38 17" />
+            <line x1="20" y1="20" x2="24" y2="20" />
+            <line x1="40" y1="20" x2="44" y2="20" />
+            <line x1="21" y1="14" x2="24" y2="16" />
+            <line x1="43" y1="14" x2="40" y2="16" />
+            <line x1="18" y1="50" x2="46" y2="50" />
+            <path d="M14 55 Q20 52 26 55 T38 55 T50 55" />
+          </svg>
+        </div>
+
+        <div class="cover-label">
+          <div class="masking-tape" style="position:absolute; top:-8px; left:22px; width:64px; height:15px; transform:rotate(-3deg);"></div>
+          <h1 class="cover-title">Путеводитель<br />по региону Мурсия</h1>
+          <div class="cover-divider">
+            <span class="cover-sub">дорожные записи</span>
+            <span class="cover-action">открыть →</span>
+          </div>
+        </div>
+
+        <div style="height: 20px;"></div>
+      </section>
+
+      <!-- Открытая страница блокнота -->
+      <section id="open-notebook-view" class="open-shell hidden" aria-label="Страница путеводителя">
+        <article id="paper-sheet" class="paper-sheet"></article>
+      </section>
+
+      <!-- Задняя кожаная обложка -->
+      <section
+        id="back-cover-view"
+        class="leather-cover back-cover hidden"
+        role="button"
+        tabindex="0"
+        aria-label="Вернуться к передней обложке"
+        onclick="returnToFrontCover()"
+        onkeydown="if(event.key==='Enter'||event.key===' ') returnToFrontCover()"
+      >
+        <div class="cover-spine-right"></div>
+        <div class="cover-stitch-right"></div>
+        <div class="elastic-band-left"></div>
+
+        <div style="height: 20px;"></div>
+
+        <div class="back-label">
+          <div class="masking-tape" style="position:absolute; top:-8px; right:24px; width:62px; height:15px; transform:rotate(2.5deg);"></div>
+          <p class="cover-title" style="font-size: clamp(32px, 8vw, 40px);">Приятного<br />путешествия</p>
+          <div class="cover-divider" style="justify-content: center;">
+            <span class="cover-action">открыть заново →</span>
+          </div>
+        </div>
+
+        <div style="height: 20px;"></div>
+      </section>
+    </div>
+
+    <!-- Нижняя кнопка «Закрыть» -->
+    <div class="bottom-slot">
+      <button
+        id="close-book-btn"
+        type="button"
+        class="close-book-btn hidden"
+        onclick="showFrontCover()"
+      >
+        Закрыть
+      </button>
+    </div>
+  </main>
+
+  <!-- Модальное окно просмотра иллюстрации -->
+  <div id="photo-modal" class="photo-modal hidden" onclick="closePhotoModal(event)">
+    <div id="modal-card" class="modal-card">
+      <div class="masking-tape" style="position:absolute; top:-9px; left:50%; transform:translateX(-50%) rotate(-1deg); width:84px; height:17px;"></div>
+      <div id="modal-content"></div>
+    </div>
+    <p id="modal-caption" class="modal-caption"></p>
+  </div>
+
+  <script>
+    // Данные 16 разделов и 25 страниц путеводителя по региону Мурсия
+    const SECTIONS = [
+      {
+        id: 'cartagena',
+        title: 'Картахена (Cartagena)',
+        tabBg: '#E7D59C',
+        places: [
+          {
+            num: '01',
+            title: 'Картахена (Cartagena)',
+            image: '01.jpg',
+            tilt: -0.9,
+            description: 'Город с трёхтысячелетней историей, где наследие карфагенян, римлян и испанских мореплавателей соседствует с модернистской архитектурой.'
+          },
+          {
+            num: '02',
+            title: 'Римский театр Картахены (Teatro Romano de Cartagena)',
+            image: '02.jpg',
+            tilt: 0.8,
+            description: 'Театр I века до н. э., скрытый под старым городом на протяжении столетий. Сегодня его восстановленные ряды и музей позволяют представить масштаб античной Картахены.'
+          },
+          {
+            num: '03',
+            title: 'Кальбланке (Calblanque)',
+            image: '03.jpg',
+            tilt: -1.1,
+            description: 'Дикие пляжи, золотистые скалы, солончаки и прозрачное море. Один из самых живописных прибрежных уголков Мурсии.'
+          },
+          {
+            num: '04',
+            title: 'Мыс Кабо-де-Палос (Cabo de Palos)',
+            image: '04.jpg',
+            tilt: 0.7,
+            description: 'Скалистый мыс с маяком, бухтами и богатым подводным миром. Побережье известно затонувшими кораблями и считается одним из интересных мест для подводного плавания.'
+          }
+        ]
+      },
+      {
+        id: 'lorca',
+        title: 'Лорка (Lorca)',
+        tabBg: '#E3BFA8',
+        places: [
+          {
+            num: '05',
+            title: 'Лорка (Lorca)',
+            image: '05.jpg',
+            tilt: -0.8,
+            description: 'Город у подножия средневековой крепости, с дворцами, церквями и узкими историческими улицами. Его архитектура хранит следы мусульманской, еврейской и христианской культур.'
+          },
+          {
+            num: '06',
+            title: 'Крепость Солнца (Fortaleza del Sol)',
+            image: '06.jpg',
+            tilt: 0.9,
+            description: 'Средневековая крепость на высоком холме, веками защищавшая границу христианских и мусульманских владений. С её башен открывается вид на исторический город.'
+          }
+        ]
+      },
+      {
+        id: 'caravaca',
+        title: 'Каравака-де-ла-Крус',
+        tabBg: '#C4D6B8',
+        places: [
+          {
+            num: '07',
+            title: 'Каравака-де-ла-Крус (Caravaca de la Cruz)',
+            image: '07.jpg',
+            tilt: -1.0,
+            description: 'Город паломников, над которым возвышается крепость-базилика с реликвией Креста. Средневековые улицы, монастыри и дворцы делают его одним из важнейших исторических центров региона.'
+          },
+          {
+            num: '08',
+            title: 'Базилика Святого Креста (Basílica de la Vera Cruz)',
+            image: '08.jpg',
+            tilt: 0.8,
+            description: 'Храм внутри крепостного комплекса, где хранится почитаемая христианская реликвия Креста. Каравака считается одним из пяти святых городов мира с постоянным юбилейным статусом.'
+          }
+        ]
+      },
+      {
+        id: 'mula',
+        title: 'Мула (Mula)',
+        tabBg: '#C2D2DE',
+        places: [
+          {
+            num: '09',
+            title: 'Мула (Mula)',
+            image: '09.jpg',
+            tilt: -0.9,
+            description: 'Старинный город с замком на вершине холма, дворцами и барочными церквями. В окрестностях сохранились археологические памятники и древние наскальные рисунки.'
+          }
+        ]
+      },
+      {
+        id: 'cehegin',
+        title: 'Сехегин (Cehegín)',
+        tabBg: '#DFC4C8',
+        places: [
+          {
+            num: '10',
+            title: 'Сехегин (Cehegín)',
+            image: '10.jpg',
+            tilt: 1.0,
+            description: 'Город с лабиринтом старинных улочек, церквей и дворцов, построенный на холмах среди горных пейзажей. В его окрестностях обнаружены следы иберийской, римской и средневековой цивилизаций.'
+          }
+        ]
+      },
+      {
+        id: 'ricote',
+        title: 'Рикоте (Ricote)',
+        tabBg: '#D8C7A8',
+        places: [
+          {
+            num: '11',
+            title: 'Рикоте (Ricote)',
+            image: '11.jpg',
+            tilt: -0.7,
+            description: 'Белая деревня в зелёной долине реки Сегура, среди пальм, цитрусовых садов и гор. Здесь особенно заметно наследие мавританского земледелия и старинных ирригационных систем.'
+          }
+        ]
+      },
+      {
+        id: 'jumilla',
+        title: 'Хумилья (Jumilla)',
+        tabBg: '#C8D8D4',
+        places: [
+          {
+            num: '12',
+            title: 'Замок Хумильи (Castillo de Jumilla)',
+            image: '12.jpg',
+            tilt: 0.8,
+            description: 'Крепость XV века, возведённая на месте более древнего мусульманского укрепления. Внутри сохранились башни, двор, цистерна и помещения средневекового гарнизона.'
+          }
+        ]
+      },
+      {
+        id: 'moratalla',
+        title: 'Мораталья (Moratalla)',
+        tabBg: '#E7D59C',
+        places: [
+          {
+            num: '13',
+            title: 'Замок Моратальи (Castillo de Moratalla)',
+            image: '13.jpg',
+            tilt: -1.0,
+            description: 'Средневековая крепость с шестью башнями, над которыми возвышается готическая башня-донжон. Замок напоминает о временах Реконкисты и рыцарского ордена Сантьяго.'
+          },
+          {
+            num: '14',
+            title: 'Пещерные рисунки Моратальи (Arte Rupestre de Moratalla)',
+            image: '14.jpg',
+            tilt: 0.9,
+            description: 'В окрестных горах скрываются многочисленные убежища с доисторическими рисунками, изображающими людей, животных и сцены древней жизни.'
+          }
+        ]
+      },
+      {
+        id: 'murcia',
+        title: 'Мурсия (Murcia)',
+        tabBg: '#E3BFA8',
+        places: [
+          {
+            num: '15',
+            title: 'Мурсия (Murcia)',
+            image: '15.jpg',
+            tilt: -0.8,
+            description: 'Историческая столица региона с барочными церквями, дворцами, старинными площадями и наследием мавританской эпохи.'
+          },
+          {
+            num: '16',
+            title: 'Кафедральный собор Мурсии (Catedral de Murcia)',
+            image: '16.jpg',
+            tilt: 0.7,
+            description: 'Собор, в котором готическая основа сочетается с пышным барочным фасадом и высокой колокольней. Один из главных архитектурных символов региона.'
+          },
+          {
+            num: '17',
+            title: 'Монастырь Санта-Клара-ла-Реаль (Monasterio de Santa Clara la Real)',
+            image: '17.jpg',
+            tilt: -0.9,
+            description: 'Монастырь, скрывающий остатки мавританского дворца XIII века. В его стенах сохранились арабские арки, декоративные элементы и следы дворцовой жизни мусульманской Мурсии.'
+          },
+          {
+            num: '18',
+            title: 'Замок Монтеагудо (Castillo de Monteagudo)',
+            image: '18.jpg',
+            tilt: 1.0,
+            description: 'Мусульманская крепость на скалистом холме, над которой возвышается огромная статуя Христа. Замок был частью оборонительной системы и дворцового комплекса средневековой Мурсии.'
+          }
+        ]
+      },
+      {
+        id: 'calasparra',
+        title: 'Каласпарра (Calasparra)',
+        tabBg: '#C4D6B8',
+        places: [
+          {
+            num: '19',
+            title: 'Святилище Богоматери Надежды (Santuario de la Virgen de la Esperanza)',
+            image: '19.jpg',
+            tilt: -0.8,
+            description: 'Храм, встроенный прямо в скальную пещеру у реки Сегура. Согласно преданию, статую Богоматери здесь обнаружил пастух; сегодня святилище соединяет религиозную историю с необычным природным окружением.'
+          }
+        ]
+      },
+      {
+        id: 'totana',
+        title: 'Тотана (Totana)',
+        tabBg: '#C2D2DE',
+        places: [
+          {
+            num: '20',
+            title: 'Поселение Ла-Бастида (La Bastida)',
+            image: '20.jpg',
+            tilt: 0.8,
+            description: 'Укреплённое поселение культуры Эль-Аргар бронзового века, существовавшее около четырёх тысяч лет назад. Его оборонительные сооружения и сложная планировка свидетельствуют о развитой ранней городской цивилизации.'
+          }
+        ]
+      },
+      {
+        id: 'mazarron',
+        title: 'Масаррон (Mazarrón)',
+        tabBg: '#DFC4C8',
+        places: [
+          {
+            num: '21',
+            title: 'Порт Финикийцев (Puerto de Mazarrón: barcos fenicios)',
+            image: '21.jpg',
+            tilt: -0.9,
+            description: 'У побережья Масаррона обнаружены останки финикийских кораблей возрастом более двух тысяч лет — редкое свидетельство древнего мореплавания и торговли в Средиземноморье.'
+          },
+          {
+            num: '22',
+            title: 'Скалы Болnuevo (Erosiones de Bolnuevo)',
+            image: '22.jpg',
+            tilt: 0.9,
+            description: 'Скульптурные песчаниковые образования, выточенные ветром и водой. Каменные грибы, башни и фантастические фигуры на фоне сухого средиземноморского пейзажа.'
+          }
+        ]
+      },
+      {
+        id: 'la-union',
+        title: 'Ла-Унион (La Unión)',
+        tabBg: '#D8C7A8',
+        places: [
+          {
+            num: '23',
+            title: 'Горный археологический парк Ла-Унион (Parque Minero de La Unión)',
+            image: '23.jpg',
+            tilt: -0.8,
+            description: 'Заброшенные шахты, красные и охристые горы, старинные промышленные сооружения и подземные галереи рассказывают о многовековой добыче серебра, свинца и других металлов.'
+          }
+        ]
+      },
+      {
+        id: 'sierra-espuna',
+        title: 'Сьерра-Эспунья',
+        tabBg: '#C4D6B8',
+        places: [
+          {
+            num: '24',
+            title: 'Природный парк Сьерра-Эспунья (Parque Regional de Sierra Espuña)',
+            image: '24.jpg',
+            tilt: 0.8,
+            description: 'Горный массив с сосновыми лесами, скалистыми вершинами, ущельями и смотровыми площадками. Зелёный остров среди засушливых ландшафтов юго-востока Испании. Парк охватывает территории Алхама-де-Мурсия, Либрилья, Мула, Плиего, Тотана и Альедо.'
+          }
+        ]
+      },
+      {
+        id: 'valle-de-ricote',
+        title: 'Долина Рикоте',
+        tabBg: '#C8D8D4',
+        places: [
+          {
+            num: '25',
+            title: 'Долина Рикоте (Valle de Ricote)',
+            image: '25.jpg',
+            tilt: -0.7,
+            description: 'Плодородная долина реки Сегура с пальмовыми рощами, цитрусовыми садами, белыми деревнями и горными склонами. Ландшафт, сохранивший атмосферу старого мавританского земледелия.'
+          }
+        ]
+      }
+    ];
+
+    const PAGES = [];
+    SECTIONS.forEach(sec => {
+      sec.places.forEach((place, idx) => {
+        PAGES.push({
+          ...place,
+          sectionId: sec.id,
+          sectionTitle: sec.title,
+          tabBg: sec.tabBg,
+          isFirstInSection: idx === 0
+        });
+      });
+    });
+
+    let currentPageIdx = 0;
+    let bookState = 'front'; // 'front' | 'open' | 'back'
+
+    const frontCoverEl = document.getElementById('front-cover-view');
+    const openNotebookEl = document.getElementById('open-notebook-view');
+    const backCoverEl = document.getElementById('back-cover-view');
+    const stickyTabsEl = document.getElementById('sticky-tabs');
+    const closeBookBtnEl = document.getElementById('close-book-btn');
+    const paperSheetEl = document.getElementById('paper-sheet');
+
+    function buildFallbackHtml(page) {
+      return `
+        <div class="photo-fallback" id="page-fallback-${page.num}">
+          <div class="photo-fallback-corners">
+            <span class="c-tl"></span>
+            <span class="c-tr"></span>
+            <span class="c-bl"></span>
+            <span class="c-br"></span>
+          </div>
+          <div class="photo-fallback-num">№ ${page.num} · ${page.sectionTitle}</div>
+          <div class="photo-fallback-title">${page.title}</div>
+        </div>
+      `;
+    }
+
+    // Инициализация верхних цветных вкладок
+    function initStickyTabs() {
+      stickyTabsEl.innerHTML = SECTIONS.map(sec => `
+        <button
+          type="button"
+          data-sec-id="${sec.id}"
+          onclick="jumpToSection('${sec.id}')"
+          style="background-color: ${sec.tabBg};"
+          class="sticky-tab is-back"
+        >
+          ${sec.title}
+        </button>
+      `).join('');
+    }
+
+    // Автопрокрутка активной вкладки в центр полосы вкладок
+    function updateStickyTabs(activeSectionId) {
+      const buttons = stickyTabsEl.querySelectorAll('.sticky-tab');
+      let activeBtn = null;
+
+      buttons.forEach(btn => {
+        const isCurrent = btn.getAttribute('data-sec-id') === activeSectionId;
+        btn.classList.toggle('is-front', isCurrent);
+        btn.classList.toggle('is-back', !isCurrent);
+        if (isCurrent) activeBtn = btn;
+      });
+
+      if (activeBtn) {
+        const targetScroll =
+          activeBtn.offsetLeft -
+          (stickyTabsEl.clientWidth / 2) +
+          (activeBtn.offsetWidth / 2);
+        stickyTabsEl.scrollTo({
+          left: Math.max(0, targetScroll),
+          behavior: 'smooth'
+        });
+      }
+    }
+
+    function setBookState(state) {
+      bookState = state;
+      frontCoverEl.classList.toggle('hidden', state !== 'front');
+      openNotebookEl.classList.toggle('hidden', state !== 'open');
+      backCoverEl.classList.toggle('hidden', state !== 'back');
+      stickyTabsEl.classList.toggle('hidden', state !== 'open');
+      closeBookBtnEl.classList.toggle('hidden', state !== 'open');
+    }
+
+    function openNotebook() {
+      currentPageIdx = 0;
+      setBookState('open');
+      renderPage();
+    }
+
+    function showFrontCover() {
+      currentPageIdx = 0;
+      setBookState('front');
+    }
+
+    function returnToFrontCover() {
+      currentPageIdx = 0;
+      setBookState('front');
+    }
+
+    function closeToBackCover() {
+      setBookState('back');
+    }
+
+    function jumpToSection(sectionId) {
+      const targetIdx = PAGES.findIndex(p => p.sectionId === sectionId);
+      if (targetIdx === -1) return;
+      currentPageIdx = targetIdx;
+      renderPage();
+    }
+
+    function nextPage() {
+      if (currentPageIdx < PAGES.length - 1) {
+        currentPageIdx += 1;
+        renderPage();
+      } else {
+        closeToBackCover();
+      }
+    }
+
+    function prevPage() {
+      if (currentPageIdx > 0) {
+        currentPageIdx -= 1;
+        renderPage();
+      } else {
+        showFrontCover();
+      }
+    }
+
+    // Немедленная параллельная предзагрузка и декодирование всех 25 локальных фотографий
+    const preloadedImages = new Map();
+    const failedImages = new Set();
+
+    function preloadLocalImage(src, priority) {
+      if (!src) return null;
+      if (preloadedImages.has(src)) return preloadedImages.get(src);
+
+      const im = new Image();
+      im.decoding = 'sync';
+      if (priority) {
+        try {
+          im.fetchPriority = priority;
+        } catch (e) {}
+      }
+
+      im.onload = () => {
+        failedImages.delete(src);
+        if (typeof im.decode === 'function') {
+          im.decode().catch(() => {});
+        }
+      };
+
+      im.onerror = () => {
+        failedImages.add(src);
+      };
+
+      im.src = src;
+      preloadedImages.set(src, im);
+      return im;
+    }
+
+    function preloadAllImmediately() {
+      const highPriorityIndices = new Set([0, 1, 2, 3, 4, 5]);
+      PAGES.forEach((p, idx) => {
+        if (p.isFirstInSection) highPriorityIndices.add(idx);
+      });
+
+      highPriorityIndices.forEach(idx => {
+        if (PAGES[idx]) preloadLocalImage(PAGES[idx].image, 'high');
+      });
+
+      PAGES.forEach((p, idx) => {
+        if (!highPriorityIndices.has(idx)) {
+          preloadLocalImage(p.image, 'auto');
+        }
+      });
+    }
+
+    function prioritizeAround(idx) {
+      [idx, idx + 1, idx + 2, idx - 1].forEach(i => {
+        if (i >= 0 && i < PAGES.length) {
+          const src = PAGES[i].image;
+          const existing = preloadedImages.get(src);
+          if (existing && typeof existing.decode === 'function') {
+            existing.decode().catch(() => {});
+          } else {
+            preloadLocalImage(src, 'high');
+          }
+        }
+      });
+    }
+
+    function handleImageError(imgEl, num) {
+      failedImages.add(imgEl.getAttribute('src'));
+      imgEl.dataset.loaded = '0';
+      imgEl.style.display = 'none';
+      const fb = document.getElementById(`page-fallback-${num}`);
+      if (fb) fb.classList.add('is-visible');
+    }
+
+    function handleImageLoad(imgEl, num) {
+      if (!imgEl || imgEl.naturalWidth <= 0) return;
+      failedImages.delete(imgEl.getAttribute('src'));
+      imgEl.dataset.loaded = '1';
+      imgEl.style.display = 'block';
+      const fb = document.getElementById(`page-fallback-${num}`);
+      if (fb) fb.classList.remove('is-visible');
+    }
+
+    function renderPage() {
+      const page = PAGES[currentPageIdx];
+      const pageNum = currentPageIdx + 1;
+      const isKnownFailed = failedImages.has(page.image);
+
+      paperSheetEl.innerHTML = `
+        <div class="section-header-slot">
+          ${
+            page.isFirstInSection
+              ? `<span class="section-hand-title">${page.sectionTitle}</span>`
+              : ''
+          }
+        </div>
+
+        <div class="photo-slot-wrap">
+          <div class="masking-tape photo-tape"></div>
+          <div
+            class="photo-frame"
+            style="transform: rotate(${page.tilt}deg);"
+            onclick="openPageModal(${currentPageIdx})"
+          >
+            ${buildFallbackHtml(page)}
+            <img
+              id="page-photo-${page.num}"
+              src="${page.image}"
+              alt="${page.title}"
+              class="photo-img"
+              data-loaded="${isKnownFailed ? '0' : '1'}"
+              decoding="sync"
+              fetchpriority="high"
+              style="display:${isKnownFailed ? 'none' : 'block'};"
+              onload="handleImageLoad(this, '${page.num}');"
+              onerror="handleImageError(this, '${page.num}');"
+            />
+          </div>
+        </div>
+
+        <div class="page-text-area">
+          <h2 class="place-title">${page.num}. ${page.title}</h2>
+          <p class="place-desc">${page.description}</p>
+        </div>
+
+        <footer class="page-footer-nav">
+          <button type="button" class="nav-link-btn prev-btn" onclick="prevPage()">← листать назад</button>
+          <span class="page-num-label">${pageNum} / ${PAGES.length}</span>
+          <button type="button" class="nav-link-btn next-btn" onclick="nextPage()">листать дальше →</button>
+        </footer>
+      `;
+
+      const imgNode = document.getElementById(`page-photo-${page.num}`);
+      const fbNode = document.getElementById(`page-fallback-${page.num}`);
+      if (isKnownFailed) {
+        if (fbNode) fbNode.classList.add('is-visible');
+      } else if (imgNode && imgNode.complete) {
+        if (imgNode.naturalWidth > 0) {
+          handleImageLoad(imgNode, page.num);
+        } else {
+          handleImageError(imgNode, page.num);
+        }
+      }
+
+      updateStickyTabs(page.sectionId);
+      prioritizeAround(currentPageIdx);
+    }
+
+    function openPageModal(idx) {
+      const page = PAGES[idx];
+      const modal = document.getElementById('photo-modal');
+      const modalContent = document.getElementById('modal-content');
+      const imgEl = document.getElementById(`page-photo-${page.num}`);
+
+      document.getElementById('modal-caption').textContent = `${page.num}. ${page.title}`;
+
+      if (imgEl && imgEl.dataset.loaded === '1' && !failedImages.has(page.image)) {
+        modalContent.innerHTML = `<img src="${imgEl.src}" alt="${page.title}" />`;
+      } else {
+        modalContent.innerHTML = `
+          <div class="modal-illustration-box" style="background: linear-gradient(165deg, #EFE3C8 0%, #DFCCA6 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px;">
+            <div class="photo-fallback-num" style="font-size:22px;">№ ${page.num} · ${page.sectionTitle}</div>
+            <div class="photo-fallback-title" style="font-size:28px;">${page.title}</div>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closePhotoModal(event) {
+      if (event && event.target !== event.currentTarget && event.target.id !== 'modal-caption') return;
+      document.getElementById('photo-modal').classList.add('hidden');
+    }
+
+    // Управление стрелками клавиатуры и Esc
+    document.addEventListener('keydown', e => {
+      const modalOpen = !document.getElementById('photo-modal').classList.contains('hidden');
+      if (modalOpen) {
+        if (e.key === 'Escape') closePhotoModal();
+        return;
+      }
+
+      if (bookState === 'front') {
+        if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') openNotebook();
+        return;
+      }
+
+      if (bookState === 'back') {
+        if (e.key === 'ArrowLeft') {
+          currentPageIdx = PAGES.length - 1;
+          setBookState('open');
+          renderPage();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          returnToFrontCover();
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+      if (e.key === 'Escape') showFrontCover();
+    });
+
+    // Перелистывание свайпами на сенсорных экранах
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchOnTabs = false;
+
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+      touchOnTabs = Boolean(e.target.closest('#sticky-tabs'));
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (touchOnTabs) return;
+      const modalOpen = !document.getElementById('photo-modal').classList.contains('hidden');
+      if (modalOpen) return;
+
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (bookState === 'front' && dx < 0) {
+          openNotebook();
+        } else if (bookState === 'open') {
+          if (dx < 0) nextPage();
+          else prevPage();
+        } else if (bookState === 'back' && dx > 0) {
+          currentPageIdx = PAGES.length - 1;
+          setBookState('open');
+          renderPage();
+        }
+      }
+    }, { passive: true });
+
+    initStickyTabs();
+    preloadAllImmediately();
+  </script>
+</body>
+</html>
